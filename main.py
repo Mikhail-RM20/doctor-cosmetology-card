@@ -24,17 +24,14 @@ app = FastAPI(
     openapi_url=None,
 )
 
-# Подключаем API-роуты с версионированным префиксом
 app.include_router(route_catalog, prefix="/api/v1", tags=["Catalog"])
 app.include_router(route_procedure, prefix="/api/v1", tags=["Procedures"])
 
-# Монтируем папки с фото и статикой фронтенда
 app.mount("/images", StaticFiles(directory="images"), name="images")
 app.mount("/fonts", StaticFiles(directory="fonts"), name="fonts")
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
 
-# Отдаём главную страницу и SPA-маршруты фронтенда
 @app.get("/{full_path:path}", include_in_schema=False)
 async def serve_frontend(request: Request, full_path: str):
     if full_path.startswith("api/"):
