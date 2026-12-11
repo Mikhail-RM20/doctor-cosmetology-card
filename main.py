@@ -5,10 +5,8 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from slowapi import _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
 
-from core import limiter, redis_client
+from core import redis_client
 from routes import route_catalog, route_procedure
 
 
@@ -21,11 +19,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Иван Игоревич — Косметология и пирсинг",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
-
-# Защита от спама/DDoS по IP
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
 
 # Подключаем API-роуты с версионированным префиксом
 app.include_router(route_catalog, prefix="/api/v1", tags=["Catalog"])
@@ -33,6 +30,7 @@ app.include_router(route_procedure, prefix="/api/v1", tags=["Procedures"])
 
 # Монтируем папки с фото и статикой фронтенда
 app.mount("/images", StaticFiles(directory="images"), name="images")
+app.mount("/fonts", StaticFiles(directory="fonts"), name="fonts")
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
 
